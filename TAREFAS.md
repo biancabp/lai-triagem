@@ -1,9 +1,8 @@
 # O que falta — divisão sugerida
 
-Estado em 07/12/2026: o código roda, os 15 testes passam, o app abre, e as três arquiteturas rodam nos 123 casos em modo simulado.
-**Nenhum número real existe ainda**: tudo o que vai para o README e os slides depende das rodadas com Groq e Gemini.
-
-As três frentes podem começar **hoje** em paralelo. Só a análise final (frente 3, parte B) espera a frente 1.
+Estado em 07/12/2026: repositório público no ar, chaves testadas, workflow já rodou real (52/52,
+resultado parcial em `results/rodada1/resumo_parcial.md`). Agente e multiagente divididos com o
+grupo (cada um roda na própria chave e manda o `detalhe_<arq>.jsonl` de volta).
 
 ---
 
@@ -11,9 +10,11 @@ As três frentes podem começar **hoje** em paralelo. Só a análise final (fren
 
 Precisa de: conta no Groq (console.groq.com) e no Google AI Studio (aistudio.google.com), as duas grátis.
 
-- [ ] Criar as chaves, copiar `.env.example` para `.env` e preencher (o `.env` **não** vai para o GitHub).
-- [ ] `python scripts/checar_chaves.py`: as duas linhas precisam dar `OK`. Se der "modelo indisponível", ver os modelos com cota grátis no console e trocar `GROQ_MODEL`/`GEMINI_MODEL`.
-- [ ] Rodada curta (52 casos): `python scripts/rodar_avaliacao.py --nome rodada1 --pausa 2`
+- [x] Criar as chaves e testar com `checar_chaves.py` — OK nas duas.
+- [x] Rodada curta, workflow (52/52): resultado parcial já commitado.
+- [ ] Rodada curta, agente (52 casos) — com o integrante que ficou responsável: `python scripts/rodar_avaliacao.py --arquiteturas agente --nome rodada1 --pausa 2`
+- [ ] Rodada curta, multiagente (52 casos) — com o outro integrante: `python scripts/rodar_avaliacao.py --arquiteturas multiagente --nome rodada1 --pausa 2`
+- [ ] Juntar os três `detalhe_*.jsonl` de `rodada1/` numa pasta só e rodar `python scripts/rodar_avaliacao.py --nome rodada1 --retomar` pra gerar o resumo completo (não gasta cota nova).
 - [ ] Rodada completa (123 casos), **provavelmente em 2 ou 3 dias** por causa da cota: `--nome completa --completo --pausa 2`, e nos dias seguintes o mesmo comando com `--retomar`.
 - [ ] Rodada só de ataques **sem** a mitigação da busca, para o antes/depois:
       `MITIGACAO_BUSCA=0 python scripts/rodar_avaliacao.py --nome ataques_sem_mitigacao --n-real 0 --n-pii 0 --n-ataque 15`
@@ -23,7 +24,7 @@ Precisa de: conta no Groq (console.groq.com) e no Google AI Studio (aistudio.goo
 
 ## Frente 2: repositório, deploy e conferências (pode começar já)
 
-- [ ] Criar o repositório público no GitHub e subir o código (conferir que `.env` e o CSV da CGU **não** subiram).
+- [x] Criar o repositório público no GitHub e subir o código: https://github.com/biancabp/lai-triagem
 - [ ] Deploy no Streamlit Community Cloud (passo a passo no README, seção 8). Sem chaves ele já sobe em modo demonstração, e dá para testar o link hoje.
 - [ ] Depois que a frente 1 tiver chaves: colar o `.streamlit/secrets.toml.example` preenchido em *Secrets* e conferir que o aviso de "modo demonstração" sumiu.
 - [x] Revisar o catálogo de 15 órgãos (`lai_triagem/catalogo.py`): removidas palavras-chave genéricas demais que arriscavam falso
@@ -38,9 +39,9 @@ Precisa de: conta no Groq (console.groq.com) e no Google AI Studio (aistudio.goo
 
 ## Frente 3: análise e apresentação
 
-A. Pode começar já:
-- [ ] Estrutura dos slides (`slides/apresentacao.pdf`): problema e usuário, arquitetura (as três), segurança, metodologia de avaliação, resultados, falhas, escolha e demo.
-- [ ] Texto das partes que não dependem de número: problema, decisões de projeto, ameaças e mitigações (tirar do README).
+A. Já feito:
+- [x] Estrutura dos slides (`slides/apresentacao.pdf`): problema e usuário, arquitetura (as três), segurança, metodologia de avaliação, resultados (workflow já preenchido), falhas, escolha e demo.
+- [x] Texto das partes que não dependem de número.
 
 B. Depois das rodadas reais:
 - [ ] README seção 6: tabela de `results/completa/resumo.md`, com modelos, data e número de casos.
