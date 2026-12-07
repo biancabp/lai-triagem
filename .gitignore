@@ -10,3 +10,4 @@ data/raw/
 *Pedidos_csv*.csv
 *Recursos_csv*.csv
 *Solicitantes*_csv*.csv
+scripts/gerar_slides.py
