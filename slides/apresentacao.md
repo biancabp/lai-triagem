@@ -6,7 +6,7 @@ Roteiro inicial; as seções entre colchetes dependem da avaliação real. Não 
 
 **Triagem de pedidos LAI com agentes de IA**  
 Projeto Final — Tópicos em IA Agêntica · UFRN · 2026.2  
-Grupo: [nomes] · Demo: [link]
+Grupo: Luís Henrique Melo Scalabrin, Gustavo Vinicius de Moura Almeida, Bianca Bezerra Pires, Maria Eduarda do Couto Bayer · Demo: [link]
 
 Visual: tela do app com dados fictícios; destacar que a decisão final é humana.
 

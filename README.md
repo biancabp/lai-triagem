@@ -1,6 +1,8 @@
 # Triagem de pedidos LAI com agentes de IA
 
-Projeto Final — Tópicos em IA Agêntica (UFRN, 2026.2) · Grupo: _preencher nomes_
+Projeto Final — Tópicos em IA Agêntica (UFRN, 2026.2)
+Grupo: Luís Henrique Melo Scalabrin (20220040388) · Gustavo Vinicius de Moura Almeida (20230073328) ·
+Bianca Bezerra Pires (20240020515) · Maria Eduarda do Couto Bayer (20230059024)
 
 > **Estado deste README:** a estrutura, a arquitetura, a segurança e a metodologia já estão descritas.
 > As seções marcadas com **[GRUPO]** dependem dos resultados reais da avaliação e da análise crítica de vocês

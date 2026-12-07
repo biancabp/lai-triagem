@@ -26,9 +26,15 @@ Precisa de: conta no Groq (console.groq.com) e no Google AI Studio (aistudio.goo
 - [ ] Criar o repositório público no GitHub e subir o código (conferir que `.env` e o CSV da CGU **não** subiram).
 - [ ] Deploy no Streamlit Community Cloud (passo a passo no README, seção 8). Sem chaves ele já sobe em modo demonstração, e dá para testar o link hoje.
 - [ ] Depois que a frente 1 tiver chaves: colar o `.streamlit/secrets.toml.example` preenchido em *Secrets* e conferir que o aviso de "modo demonstração" sumiu.
-- [ ] Revisar o catálogo de 15 órgãos (`lai_triagem/catalogo.py`): competências e palavras-chave foram escritas de cabeça.
-- [ ] Confirmar os preços em groq.com/pricing e ai.google.dev/gemini-api/docs/pricing e ajustar `PRECOS_MODELO` em `config.py`. O do `gemini-3.5-flash-lite` está com o valor do 3.1 Flash-Lite como referência, e saiu notícia de reajuste do `gpt-oss-120b` em dez/2026. Anotar a data da consulta no README.
-- [ ] Preencher os nomes do grupo no topo do README e o link do deploy.
+- [x] Revisar o catálogo de 15 órgãos (`lai_triagem/catalogo.py`): removidas palavras-chave genéricas demais que arriscavam falso
+      positivo (`banco`, `luz`, `oficial`, `operação`, `bolsa` sozinho — ver README seção 7, item 6). Competências continuam escritas
+      de cabeça; vale uma segunda revisão do grupo focada nisso, não nas palavras-chave.
+- [x] Confirmar os preços em groq.com/pricing e ai.google.dev/gemini-api/docs/pricing e ajustar `PRECOS_MODELO` em `config.py`.
+      Confirmado em 07/12/2026 (console.groq.com/docs/models e aistudio.google.com/docs/pricing): `openai/gpt-oss-120b` reajustado
+      para US$ 0,33/0,71 (era 0,15/0,60) e `gemini-3.5-flash-lite` confirmado em US$ 0,30/2,50. Reconfiram se a rodada real
+      acontecer muito depois dessa data.
+- [x] Preencher os nomes do grupo no topo do README e nos slides.
+- [ ] Preencher o link do deploy no README depois do Streamlit Community Cloud.
 
 ## Frente 3: análise e apresentação
 
