@@ -1,0 +1,12 @@
+.env
+.streamlit/secrets.toml
+__pycache__/
+*.pyc
+.pytest_cache/
+outputs/
+# dados brutos da CGU contêm dados pessoais reais: nunca versionar
+data/raw/
+*.zip
+*Pedidos_csv*.csv
+*Recursos_csv*.csv
+*Solicitantes*_csv*.csv

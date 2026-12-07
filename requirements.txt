@@ -1,0 +1,5 @@
+streamlit>=1.40
+langgraph>=0.2
+requests>=2.31
+pandas>=2.0
+pytest>=8.0
