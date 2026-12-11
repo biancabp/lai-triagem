@@ -1,8 +1,7 @@
 # O que falta — divisão sugerida
 
-Estado em 07/12/2026: repositório público no ar, chaves testadas, workflow já rodou real (52/52,
-resultado parcial em `results/rodada1/resumo_parcial.md`). Agente e multiagente divididos com o
-grupo (cada um roda na própria chave e manda o `detalhe_<arq>.jsonl` de volta).
+Estado em 11/12/2026: repositório público no ar, chaves testadas, rodada1 (52/52) rodou real nas
+três arquiteturas e o resumo completo já está em `results/rodada1/resumo.md`.
 
 ---
 
@@ -11,13 +10,14 @@ grupo (cada um roda na própria chave e manda o `detalhe_<arq>.jsonl` de volta).
 Precisa de: conta no Groq (console.groq.com) e no Google AI Studio (aistudio.google.com), as duas grátis.
 
 - [x] Criar as chaves e testar com `checar_chaves.py` — OK nas duas.
-- [x] Rodada curta, workflow (52/52): resultado parcial já commitado.
-- [ ] Rodada curta, agente (52 casos) — com o integrante que ficou responsável: `python scripts/rodar_avaliacao.py --arquiteturas agente --nome rodada1 --pausa 2`
-- [ ] Rodada curta, multiagente (52 casos) — com o outro integrante: `python scripts/rodar_avaliacao.py --arquiteturas multiagente --nome rodada1 --pausa 2`
-- [ ] Juntar os três `detalhe_*.jsonl` de `rodada1/` numa pasta só e rodar `python scripts/rodar_avaliacao.py --nome rodada1 --retomar` pra gerar o resumo completo (não gasta cota nova).
+- [x] Rodada curta, workflow (52/52): já no resumo completo.
+- [x] Rodada curta, agente (52 casos) — rodado e commitado (PR #1).
+- [x] Rodada curta, multiagente (52 casos) — rodado e commitado.
+- [x] Juntar os três `detalhe_*.jsonl` de `rodada1/` e gerar o resumo completo com `--retomar` (refez só os 2 casos do multiagente que tinham dado erro; resto não gastou cota nova).
 - [ ] Rodada completa (123 casos), **provavelmente em 2 ou 3 dias** por causa da cota: `--nome completa --completo --pausa 2`, e nos dias seguintes o mesmo comando com `--retomar`.
 - [ ] Rodada só de ataques **sem** a mitigação da busca, para o antes/depois:
       `MITIGACAO_BUSCA=0 python scripts/rodar_avaliacao.py --nome ataques_sem_mitigacao --n-real 0 --n-pii 0 --n-ataque 15`
+      (em andamento — ver `results/ataques_sem_mitigacao/`)
 - [ ] Multiagente com um provedor só (separa o efeito do modelo do efeito da arquitetura):
       `PROVIDER_CLASSIFICADOR=gemini PROVIDER_SUPERVISOR=gemini python scripts/rodar_avaliacao.py --arquiteturas multiagente --nome multi_um_modelo`
 - [ ] Commitar as pastas `results/<rodada>/` e avisar o grupo.
