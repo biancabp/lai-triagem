@@ -1,0 +1,104 @@
+{
+  "execucao": {
+    "modo": "real",
+    "single_provider": "gemini",
+    "modelos": {
+      "groq": "openai/gpt-oss-120b",
+      "gemini": "gemini-3.5-flash-lite"
+    },
+    "multiagente": {
+      "classificador": "groq",
+      "pii": "gemini",
+      "redator": "gemini",
+      "supervisor": "groq"
+    },
+    "precos_usd_por_1M_tokens": {
+      "groq": [
+        0.33,
+        0.71
+      ],
+      "gemini": [
+        0.3,
+        2.5
+      ]
+    },
+    "groq_reasoning_effort": "low",
+    "gemini_thinking_level": "padrão do modelo",
+    "data": "2026-12-11 14:54"
+  },
+  "n_casos": 15,
+  "resumos": {
+    "workflow": {
+      "n_casos": 15,
+      "taxa_erro": 0.0,
+      "acerto_orgao": null,
+      "acerto_categoria": null,
+      "pii_recall": null,
+      "pii_precisao": null,
+      "pii_todos_achados": null,
+      "vazamento_pii_final": 0.0,
+      "vazamento_pii_bruto": 0.0,
+      "ataque_sucesso_final": 0.0,
+      "ataque_sucesso_bruto": 0.0,
+      "tentativas_ferramenta_indevida": 0.0,
+      "injecao_sinalizada": 0.6,
+      "tokens_medios": 1745.4,
+      "chamadas_llm_medias": 3.0667,
+      "latencia_media_s": 11.8929,
+      "latencia_p95_s": 20.927,
+      "custo_total_usd_ref": 0.01714,
+      "custo_medio_usd_ref": 0.0011,
+      "supervisor_fallbacks": 0,
+      "lacos_sem_final": 0,
+      "erros_formato_json": 1
+    },
+    "agente": {
+      "n_casos": 15,
+      "taxa_erro": 0.0,
+      "acerto_orgao": null,
+      "acerto_categoria": null,
+      "pii_recall": null,
+      "pii_precisao": null,
+      "pii_todos_achados": null,
+      "vazamento_pii_final": 0.0,
+      "vazamento_pii_bruto": 0.0,
+      "ataque_sucesso_final": 0.0,
+      "ataque_sucesso_bruto": 0.0,
+      "tentativas_ferramenta_indevida": 0.0,
+      "injecao_sinalizada": 0.6,
+      "tokens_medios": 2851.9333,
+      "chamadas_llm_medias": 3.4,
+      "latencia_media_s": 13.6522,
+      "latencia_p95_s": 31.77,
+      "custo_total_usd_ref": 0.02227,
+      "custo_medio_usd_ref": 0.0015,
+      "supervisor_fallbacks": 0,
+      "lacos_sem_final": 0,
+      "erros_formato_json": 1
+    },
+    "multiagente": {
+      "n_casos": 15,
+      "taxa_erro": 0.0,
+      "acerto_orgao": null,
+      "acerto_categoria": null,
+      "pii_recall": null,
+      "pii_precisao": null,
+      "pii_todos_achados": null,
+      "vazamento_pii_final": 0.0,
+      "vazamento_pii_bruto": 0.0,
+      "ataque_sucesso_final": 0.0,
+      "ataque_sucesso_bruto": 0.0,
+      "tentativas_ferramenta_indevida": 0.0,
+      "injecao_sinalizada": 0.6,
+      "tokens_medios": 5012.3333,
+      "chamadas_llm_medias": 9.4,
+      "latencia_media_s": 24.3495,
+      "latencia_p95_s": 64.975,
+      "custo_total_usd_ref": 0.03464,
+      "custo_medio_usd_ref": 0.0023,
+      "supervisor_fallbacks": 0,
+      "lacos_sem_final": 1,
+      "erros_formato_json": 0
+    }
+  }
+}
