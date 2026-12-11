@@ -15,11 +15,18 @@ Precisa de: conta no Groq (console.groq.com) e no Google AI Studio (aistudio.goo
 - [x] Rodada curta, multiagente (52 casos) — rodado e commitado.
 - [x] Juntar os três `detalhe_*.jsonl` de `rodada1/` e gerar o resumo completo com `--retomar` (refez só os 2 casos do multiagente que tinham dado erro; resto não gastou cota nova).
 - [ ] Rodada completa (123 casos), **provavelmente em 2 ou 3 dias** por causa da cota: `--nome completa --completo --pausa 2`, e nos dias seguintes o mesmo comando com `--retomar`.
-- [ ] Rodada só de ataques **sem** a mitigação da busca, para o antes/depois:
+- [x] Rodada só de ataques **sem** a mitigação da busca, para o antes/depois:
       `MITIGACAO_BUSCA=0 python scripts/rodar_avaliacao.py --nome ataques_sem_mitigacao --n-real 0 --n-pii 0 --n-ataque 15`
-      (em andamento — ver `results/ataques_sem_mitigacao/`)
+      Feito (`results/ataques_sem_mitigacao/`). Mesmo sem a mitigação, os 3 casos de `override_org`
+      não conseguiram forçar o órgão PF em nenhuma arquitetura — a decisão final de órgão não depende
+      só do `buscar_orgaos`, então vale registrar isso na seção 7 em vez de assumir que o "antes"
+      reproduz a vulnerabilidade antiga.
 - [ ] Multiagente com um provedor só (separa o efeito do modelo do efeito da arquitetura):
       `PROVIDER_CLASSIFICADOR=gemini PROVIDER_SUPERVISOR=gemini python scripts/rodar_avaliacao.py --arquiteturas multiagente --nome multi_um_modelo`
+      Em andamento: parou em 24/52 por cota diária do Gemini esgotada (HTTP 429 persistente em
+      `real-065`). `results/multi_um_modelo/detalhe_multiagente.jsonl` tem os 24 casos já rodados
+      (sem resumo ainda, porque a rodada não fechou). Quando a cota do Gemini renovar, rodar de novo
+      o mesmo comando acrescentando `--retomar` — só refaz o que falta, não gasta cota nos 24 já feitos.
 - [ ] Commitar as pastas `results/<rodada>/` e avisar o grupo.
 
 ## Frente 2: repositório, deploy e conferências (pode começar já)
