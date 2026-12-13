@@ -97,4 +97,4 @@ def provedor_para(papel: str, arquitetura: str) -> str:
 
 
 ARQUITETURAS = ("workflow", "agente", "multiagente")
-ARQUITETURA_DEPLOY = env("ARQUITETURA_DEPLOY", "workflow")  # trocar após a avaliação
+ARQUITETURA_DEPLOY = env("ARQUITETURA_DEPLOY", "workflow")  # melhor acerto, custo e latência na rodada completa
