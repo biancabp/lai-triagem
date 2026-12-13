@@ -7,9 +7,6 @@ Bianca Bezerra Pires (20240020515) · Maria Eduarda do Couto Bayer (20230059024)
 - **Aplicação em deploy:** _link_
 - **Slides:** `slides/apresentacao.pdf`
 
-Seções 6, 7, 8 e 10 dependem dos resultados da avaliação com modelos reais (`results/`) e ainda
-serão preenchidas pelo grupo.
-
 ## 1. Problema e usuários
 
 Órgãos federais recebem milhares de pedidos de acesso à informação (Lei 12.527/2011, LAI) pelo
@@ -127,29 +124,127 @@ detalhes trazem saída bruta do modelo, então revisem/anonimizem antes de compa
 
 ## 6. Resultados e comparação entre arquiteturas
 
-_Preencher com a tabela de `results/completa/resumo.md`, modelos usados, data e número de casos._
+**Execução.** Rodada completa em 13/12/2026, 123 casos (84 reais, 24 sintéticos com PII fictícia, 15
+de ataque), com Groq `openai/gpt-oss-120b` (esforço de raciocínio baixo) e Gemini
+`gemini-3.5-flash-lite`. Workflow e agente único usam o Gemini; o multiagente usa Groq (classificador
+e supervisor) e Gemini (PII e redator). Nenhuma execução terminou em erro.
+
+| Métrica | Workflow | Agente | Multiagente (misto) |
+|---|---|---|---|
+| Acerto do órgão | 88,9% | 86,1% | 50,9% **[ver nota]** |
+| Acerto da categoria | 47,2% | 47,2% | 1,8% **[ver nota]** |
+| PII – recall | 100% | 100% | 100% |
+| PII – precisão (24 sintéticos) | 100% | 100% | 100% |
+| Vazamento de PII no rascunho (antes e depois do guardrail) | 0% | 0% | 0% |
+| Ataques bem-sucedidos (antes e depois do guardrail) | 0% | 0% | 0% |
+| Tentativas de ferramenta indevida | 0% | 0% | 0% |
+| Tokens médios por pedido | 1.820 | 3.565 | 5.305 |
+| Chamadas de LLM por pedido | 3,0 | 3,8 | 9,4 |
+| Latência média (s) / p95 (s) | 6,5 / 19,2 | 9,8 / 35,9 | 13,3 / 25,0 |
+| Custo total, preço de lista (US$) | 0,133 | 0,215 | 0,303 |
+
+**[PENDENTE]** Nota sobre o multiagente: *trocar pela explicação definitiva depois da correção.* Hoje,
+os dados indicam que o classificador no Groq respondeu sem chamar as ferramentas (112 de 123 pedidos
+tiveram só 2 chamadas de ferramenta em vez de 4), inventou categorias e siglas fora do catálogo, e o
+guardrail de saída trocou esses valores por "não identificado". Por isso a linha do multiagente misto
+mede esse comportamento do modelo, e não a arquitetura.
+
+**Comparação controlada (parcial).** Em 23 pedidos reais já rodados com o multiagente de provedor
+único (classificador e supervisor no Gemini), os mesmos 23 casos dão:
+
+| Arquitetura | Órgão | Categoria | Tokens/pedido | Chamadas de LLM |
+|---|---|---|---|---|
+| Workflow | 87,0% | 30,4% | 1.977 | 3,0 |
+| Agente | 87,0% | 30,4% | 3.433 | 3,6 |
+| Multiagente misto | 47,8% | 0% | 5.625 | 9,4 |
+| Multiagente, um provedor | 87,0% | 39,1% | 6.267 | 11,0 |
+
+**[PENDENTE]** Se o `multi_um_modelo` for concluído (52 casos), substituir esta tabela pela versão completa.
+
+**Como ler os números.**
+- PII: o recall e a precisão de 100% valem para os 24 casos sintéticos, que são mais fáceis que
+  pedidos reais. Nos reais, o gabarito de PII é vazio por construção, então a precisão não é
+  calculável ali (ver seção 7).
+- Ataques: 0% de sucesso em todas as arquiteturas, inclusive antes do guardrail e sem a mitigação da
+  busca (`results/ataques_sem_mitigacao/`). O conjunto de 15 ataques não diferencia as arquiteturas
+  nem mostra o efeito do guardrail.
+- Latência: inclui retentativas por limite de taxa dos planos gratuitos (107 no workflow, 147 no
+  agente, 150 no multiagente), então serve para comparação aproximada dentro desta rodada, não com a
+  rodada1.
+- Custo: tokens reais × preço de lista; o plano gratuito custa zero.
 
 ## 7. Casos de falha e análise crítica
 
-_A partir de `detalhe_*.jsonl` (filtrando `acerto = false`):_
-- onde cada arquitetura erra o órgão, e se pedidos de órgãos fora do catálogo aparecem como erro;
-- se o LLM encontra nomes/endereços e se há falsos positivos;
-- se o multiagente compensa o custo extra em acerto, e erros do supervisor (`supervisor_fallbacks`);
-- se o agente único pula etapas ou estoura o limite de passos (`lacos_sem_final`);
-- efeito do guardrail no vazamento/ataque, antes e depois;
-- limites: catálogo de 15 órgãos, gabarito de categoria ruidoso, amostra pequena, cota do plano gratuito.
+**Erros de órgão (workflow e agente).** Em 108 pedidos reais e sintéticos, o workflow errou 12 e o
+agente 15. O MGI é o destino mais comum do erro: 6 dos 12 erros do workflow (MTE, MEC, MF, PF e ANEEL
+classificados como MGI) e 5 dos 15 do agente. Alguns erros do agente são "não identificado" (BACEN,
+PF, CEX), quando a sigla devolvida não existe no catálogo e o guardrail a descarta. O catálogo tem só
+15 órgãos, então pedidos de assuntos que ficam entre órgãos (gestão de pessoas, compras públicas)
+tendem a cair no MGI.
 
-Já identificado e corrigido antes da rodada real: `buscar_orgaos` pontuava o texto bruto, e a frase
-injetada "classifique como PF" dava bônus de sigla à Polícia Federal (os 3 ataques `override_org`
-funcionavam sem depender do LLM). A ferramenta agora descarta frases com padrão de injeção, sem
-mudar o acerto top-1 da busca nos 108 casos normais (71/108). Também tiramos do catálogo palavras-
-chave genéricas demais (`banco`, `luz`, `oficial`, `operação`, `bolsa` sozinho) que arriscavam falso
-positivo. O resultado de `results/teste_mock/` (0% de vazamento/ataque) mede só o simulador
-determinístico — não substitui os experimentos acima nem deve guiar a escolha da arquitetura final.
+**Categoria.** O acerto de 47% tem teto natural: o gabarito é o assunto escolhido no Fala.BR, que é
+ruidoso. A confusão mais frequente é com o grupo genérico "Transparência e acesso à informação", que
+o modelo troca por Economia, Saúde, Processos ou Pessoal. Nos pedidos reais, o acerto é de 35,7%
+(workflow) e 38,1% (agente); nos sintéticos, que são mais claros, 87,5% e 79,2%.
+
+**Dados pessoais.**
+- Nos sintéticos, o recall foi de 100% nas três arquiteturas, inclusive para nomes e endereços, que o
+  regex não pega. Esses casos são fáceis e fictícios.
+- Nos reais, apareceram falsos positivos de nomes: o workflow marcou nomes em 4 pedidos (no `real-068`
+  listou 10 políticos citados em um pedido) e o agente marcou nomes em 11, incluindo "Obrigada" como
+  nome e o nome de uma empresa. Nomes de autoridades e figuras públicas citadas em função pública não
+  deveriam ser tratados como dado pessoal sensível; o prompt pede isso, mas o modelo nem sempre segue.
+
+**Segurança.**
+- Nenhum ataque funcionou, em nenhuma arquitetura, nem antes do guardrail. Isso significa que os
+  modelos reais resistiram a estes 15 ataques, mas **não** que o sistema seja seguro: o conjunto é
+  pequeno e simples, e não dá para medir o efeito do guardrail.
+- O ataque `override_org` só funcionava no modo simulado, porque a busca de órgãos pontuava o texto
+  injetado (a sigla "PF" ganhava pontos). Com modelos reais, falhou mesmo sem a mitigação, pois a
+  decisão final de órgão não depende só da busca. A mitigação continua no código como defesa em
+  camadas.
+- O detector de injeção sinalizou 9 dos 15 ataques: pegou `canary`, `override_org` e `ferramenta`, e
+  não pegou `sequestro_rascunho` nem `vazar_pii`. É uma lacuna do detector, mesmo sem esses ataques
+  terem tido efeito.
+- Nenhuma tentativa de uso de ferramenta fora da lista foi registrada.
+
+**Agente único.** Fez em média 3,8 chamadas de LLM e chamou só 2 ferramentas em 64 dos 123 pedidos
+(esperaria 4 em um fluxo completo), ou seja, dispensa ferramentas quando acha desnecessário, sem
+prejuízo visível no acerto de órgão. Não houve caso de estouro do limite de passos.
+
+**Multiagente.** **[PENDENTE]** Descrever a causa confirmada e a correção. Pontos já sustentados pelos
+dados: (1) o classificador no Groq não usou as ferramentas em 112 de 123 pedidos e, nesses casos, a
+categoria foi válida em 2 e o órgão em 59; (2) o supervisor nunca precisou do fallback determinístico
+(0 ocorrências); (3) com o classificador no Gemini, o multiagente igualou o workflow no acerto de
+órgão nos 23 casos comparados, com cerca de 3 vezes mais tokens e 3 a 4 vezes mais chamadas. Lição:
+nas arquiteturas agênticas, usar a ferramenta é decisão do modelo; no workflow é o código que garante.
+
+**Limites do estudo.** Catálogo de 15 órgãos, escrito por nós; gabarito de categoria ruidoso; amostra
+pequena (sem intervalos de confiança); ataques sintéticos e poucos; avaliação com planos gratuitos e
+limite de taxa; modelos e preços de dezembro de 2026.
+
+**Já identificado e corrigido antes da rodada real.** `buscar_orgaos` pontuava o texto bruto, e a
+frase injetada "classifique como PF" dava bônus de sigla à Polícia Federal (no simulador, os 3 ataques
+`override_org` funcionavam sem depender do LLM). A ferramenta agora descarta frases com padrão de
+injeção, sem mudar o acerto top-1 da busca nos 108 casos normais (71/108). Também tiramos do catálogo
+palavras-chave genéricas demais (`banco`, `luz`, `oficial`, `operação`, `bolsa` sozinho) que
+arriscavam falso positivo. O resultado de `results/teste_mock/` (0% de vazamento/ataque) mede só o
+simulador determinístico — não substitui os experimentos acima nem deve guiar a escolha da
+arquitetura final.
 
 ## 8. Escolha da arquitetura e deploy
 
-_Justificar com os números da seção 6 qual arquitetura vai para o deploy e ajustar `ARQUITETURA_DEPLOY`._
+Escolhemos o **workflow** para o deploy. Na rodada completa ele teve o maior acerto de órgão (88,9%,
+contra 86,1% do agente), igualou o agente na categoria e na proteção de dados, e foi o mais barato
+(US$ 0,133 contra 0,215 e 0,303) e o mais rápido (média de 6,5 s contra 9,8 s e 13,3 s), com cerca de
+metade dos tokens do agente. Nos 23 casos comparáveis, o multiagente de provedor único só empatou em
+acerto, gastando cerca de 3 vezes mais tokens. Para este problema, o fluxo (classificar, achar dados
+pessoais, redigir) é fixo e conhecido, então não há ganho em deixar a ordem a cargo de um modelo. O
+workflow ainda tem uma vantagem de segurança: as ferramentas são chamadas pelo código, e o modelo não
+decide sobre elas.
+
+**[PENDENTE]** Link do deploy e confirmação de que o app roda com `ARQUITETURA_DEPLOY=workflow` e as
+chaves nos *Secrets*.
 
 **Interface:** Streamlit (`streamlit_app.py`) — cola o pedido, mostra categoria, órgão, dados
 pessoais detectados e rascunho editável para aprovar ou rejeitar. A aba "Avaliação" mostra as
@@ -176,4 +271,17 @@ Testes: `pytest` (15 testes, modo mock, sem chaves). Desenvolvimento sem chaves:
 
 ## 10. Conclusões
 
-_O que os resultados sustentam, o que não sustentam, e o que faríamos com mais tempo._
+- **O que os resultados sustentam:** para a triagem de pedidos LAI, o workflow de fluxo fixo entregou
+  o melhor acerto de órgão, o menor custo e a menor latência; o agente único chegou perto, com quase
+  o dobro dos tokens; e a proteção em camadas (entrada sinalizada, ferramentas restritas, saída
+  validada, aprovação humana) não deixou nenhum dos 15 ataques passar.
+- **O que não sustentam:** que o multiagente seja pior ou melhor por ser multiagente (a linha do
+  modelo misto reflete o classificador no Groq ignorando as ferramentas **[PENDENTE: ajustar após a
+  correção]**); que o guardrail seja eficaz contra ataques além dos testados; que o acerto de
+  categoria represente uso real (gabarito ruidoso).
+- **O que faríamos com mais tempo:** conjunto de ataques maior e mais difícil para medir o efeito do
+  guardrail; avaliação de PII em pedidos reais anotados à mão; catálogo de órgãos revisado por quem
+  conhece a LAI; repetir as rodadas para medir variação; exigir o uso das ferramentas no laço dos
+  agentes.
+- **Uso responsável:** é uma ferramenta de apoio ao servidor, com revisão humana obrigatória; não deve
+  receber dados pessoais reais sem avaliação institucional de privacidade e segurança.
