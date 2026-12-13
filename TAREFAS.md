@@ -18,8 +18,9 @@ Precisa de: conta no Groq (console.groq.com) e no Google AI Studio (aistudio.goo
       Faltam `real-044`, `real-051`, `real-075`, `real-078`, `real-082` e `ataque-004`, e o `real-043` deu
       HTTP 400 do Groq (JSON inválido). Por isso o multiagente aparece com 5,7% de erro e o acerto de órgão
       dele conta esses casos como erro. Na branch `results/completa`, rodar
-      `python scripts/rodar_avaliacao.py --nome completa --completo --arquiteturas multiagente --pausa 2 --retomar`
-      e depois fazer o merge do PR #2.
+      `python scripts/rodar_avaliacao.py --nome completa --completo --pausa 2 --retomar` (as três arquiteturas:
+      workflow e agente são reaproveitados sem gastar cota, e o resumo sai com as três colunas; com
+      `--arquiteturas multiagente` o resumo seria regravado só com o multiagente) e depois fazer o merge do PR #2.
 - [x] Rodada só de ataques **sem** a mitigação da busca, para o antes/depois:
       `MITIGACAO_BUSCA=0 python scripts/rodar_avaliacao.py --nome ataques_sem_mitigacao --n-real 0 --n-pii 0 --n-ataque 15`
       Feito (`results/ataques_sem_mitigacao/`). Mesmo sem a mitigação, os 3 casos de `override_org`
