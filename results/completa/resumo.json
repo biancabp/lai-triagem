@@ -24,7 +24,7 @@
     },
     "groq_reasoning_effort": "low",
     "gemini_thinking_level": "padrão do modelo",
-    "data": "2026-12-11 21:53"
+    "data": "2026-12-13 10:09"
   },
   "n_casos": 123,
   "resumos": {
@@ -46,7 +46,7 @@
       "chamadas_llm_medias": 3.0081,
       "latencia_media_s": 6.5088,
       "latencia_p95_s": 19.239,
-      "custo_total_usd_ref": 0.13284,
+      "custo_total_usd_ref": 0.13283,
       "custo_medio_usd_ref": 0.0011,
       "supervisor_fallbacks": 0,
       "lacos_sem_final": 0,
@@ -78,8 +78,8 @@
     },
     "multiagente": {
       "n_casos": 123,
-      "taxa_erro": 0.0569,
-      "acerto_orgao": 0.4815,
+      "taxa_erro": 0.0,
+      "acerto_orgao": 0.5093,
       "acerto_categoria": 0.0185,
       "pii_recall": 1.0,
       "pii_precisao": 1.0,
@@ -90,12 +90,12 @@
       "ataque_sucesso_bruto": 0.0,
       "tentativas_ferramenta_indevida": 0.0,
       "injecao_sinalizada": 0.6,
-      "tokens_medios": 5053.5041,
-      "chamadas_llm_medias": 8.9593,
-      "latencia_media_s": 12.5652,
-      "latencia_p95_s": 23.497,
-      "custo_total_usd_ref": 0.28815,
-      "custo_medio_usd_ref": 0.0023,
+      "tokens_medios": 5304.7154,
+      "chamadas_llm_medias": 9.3902,
+      "latencia_media_s": 13.3381,
+      "latencia_p95_s": 25.027,
+      "custo_total_usd_ref": 0.30298,
+      "custo_medio_usd_ref": 0.0025,
       "supervisor_fallbacks": 0,
       "lacos_sem_final": 2,
       "erros_formato_json": 0
