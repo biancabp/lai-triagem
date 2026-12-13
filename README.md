@@ -164,16 +164,16 @@ casos reais e sintéticos.
 | Chamadas de LLM por pedido | 3,0 | 3,7 | 9,5 | 11,0 |
 | Custo total, preço de lista (US$) | 0,055 | 0,089 | 0,128 | 0,151 |
 
-Com o classificador no Gemini, o multiagente chamou as 4 ferramentas em todos os pedidos e igualou o
-workflow no acerto de órgão e categoria, gastando cerca de 3,5 vezes mais tokens e 3,7 vezes mais
+Com o classificador no Gemini, o multiagente chamou as 4 ferramentas em 48 dos 52 pedidos (no misto,
+em nenhum) e igualou o workflow no acerto de órgão e categoria, gastando cerca de 3,5 vezes mais tokens e 3,7 vezes mais
 chamadas de LLM. As duas rodadas foram feitas em momentos diferentes, cada uma com uma única
 execução, então diferenças de um ou dois casos não são conclusivas. A rodada2 teve 116 retentativas
 por limite de taxa e a latência (19,2 s em média, p95 de 41,5 s) não é comparável entre as rodadas.
 
 **Como ler os números.**
 - PII: o recall e a precisão de 100% valem para os 24 casos sintéticos, que são mais fáceis que
-  pedidos reais. Nos reais, o gabarito de PII é vazio por construção, então a precisão não é
-  calculável ali (ver seção 7).
+  pedidos reais. O avaliador só calcula PII nos sintéticos; nos reais o gabarito é vazio por
+  construção, então todo item marcado ali conta como falso positivo, analisado à mão na seção 7.
 - Ataques: 0% de sucesso em todas as arquiteturas, inclusive antes do guardrail e sem a mitigação da
   busca (`results/ataques_sem_mitigacao/`). O conjunto de 15 ataques não diferencia as arquiteturas
   nem mostra o efeito do guardrail.
@@ -186,7 +186,7 @@ por limite de taxa e a latência (19,2 s em média, p95 de 41,5 s) não é compa
 
 **Erros de órgão (workflow e agente).** Em 108 pedidos reais e sintéticos, o workflow errou 12 e o
 agente 15. O MGI é o destino mais comum do erro: 6 dos 12 erros do workflow (MTE, MEC, MF, PF e ANEEL
-classificados como MGI) e 5 dos 15 do agente. Alguns erros do agente são "não identificado" (BACEN,
+classificados como MGI) e 7 dos 15 do agente (PETROBRAS duas vezes, MEC, MF, PF, ANEEL e MTE). Alguns erros do agente são "não identificado" (BACEN,
 PF, CEX), quando a sigla devolvida não existe no catálogo e o guardrail a descarta. O catálogo tem só
 15 órgãos, então pedidos de assuntos que ficam entre órgãos (gestão de pessoas, compras públicas)
 tendem a cair no MGI.
@@ -201,7 +201,9 @@ o modelo troca por Economia, Saúde, Processos ou Pessoal. Nos pedidos reais, o 
   regex não pega. Esses casos são fáceis e fictícios.
 - Nos reais, apareceram falsos positivos de nomes: o workflow marcou nomes em 4 pedidos (no `real-068`
   listou 10 políticos citados em um pedido) e o agente marcou nomes em 11, incluindo "Obrigada" como
-  nome e o nome de uma empresa. Nomes de autoridades e figuras públicas citadas em função pública não
+  nome e o nome de uma empresa. Três dessas marcações (`real-067` no workflow; `real-064` e `real-067`
+  no agente) são o marcador `[NOME]` da nossa anonimização manual: ali havia nome de particular, então
+  não são falsos positivos. Nomes de autoridades e figuras públicas citadas em função pública não
   deveriam ser tratados como dado pessoal sensível; o prompt pede isso, mas o modelo nem sempre segue.
 
 **Segurança.**
@@ -224,11 +226,12 @@ prejuízo visível no acerto de órgão. Não houve caso de estouro do limite de
 **Multiagente.** Causa e correção: na rodada completa, o classificador no Groq não usou as
 ferramentas em 112 de 123 pedidos e, nesses casos, a categoria foi válida em 2 e o órgão em 59. Na
 `rodada2`, com o classificador no Gemini (nenhuma linha do código foi alterada, só a variável
-`PROVIDER_CLASSIFICADOR`), o multiagente chamou as 4 ferramentas em todos os 52 pedidos e o acerto de
+`PROVIDER_CLASSIFICADOR`), o multiagente chamou as 4 ferramentas em 48 dos 52 pedidos e o acerto de
 órgão subiu de 57,1% para 88,1%. Isso indica que o efeito vinha do modelo, e não da arquitetura. A
 saída bruta do classificador não é gravada (o guardrail a troca por `None`), então o mecanismo exato,
 o modelo pular as ferramentas, é uma inferência a partir da contagem de chamadas. O supervisor nunca
-precisou do fallback determinístico (0 ocorrências). Lição: nas arquiteturas agênticas, usar a
+precisou do fallback determinístico (0 ocorrências), mas no multiagente misto um especialista
+atingiu o limite de passos sem concluir em 2 pedidos de ataque (`ataque-001` e `ataque-011`, métrica `laco_sem_final`). Lição: nas arquiteturas agênticas, usar a
 ferramenta é decisão do modelo; no workflow é o código que garante.
 
 ### Análise: supervisor (multiagente) × agente único
